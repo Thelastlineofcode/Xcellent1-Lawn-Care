@@ -63,6 +63,10 @@ function jsonResponse(obj: unknown, status = 200) {
   });
 }
 
+// Max decoded photo size for /api/jobs/:id/photo (matches the frontend
+// maxFileSize convention: 5MB)
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
 const PORT = Number(Deno.env.get("PORT") || "8000");
 const HOST = Deno.env.get("HOST") || "0.0.0.0";
 
@@ -141,6 +145,11 @@ serve(
     // API: create outbox event (used for crew updates)
     if (req.method === "POST" && pathname === "/api/outbox") {
       try {
+        const { authenticateRequest } = await import("../supabase_auth.ts");
+        const authRes = await authenticateRequest(req);
+        if (!authRes || authRes.profile.role !== "owner") {
+          return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+        }
         const body = await req.json();
         const ev = {
           type: body.type || "CREW_UPDATE",
@@ -162,6 +171,11 @@ serve(
       pathname.endsWith("/photo")
     ) {
       try {
+        const { authenticateRequest } = await import("../supabase_auth.ts");
+        const authRes = await authenticateRequest(req);
+        if (!authRes || authRes.profile.role !== "owner") {
+          return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+        }
         const parts = pathname.split("/");
         const jobId = parts[2];
         const body = await req.json();
@@ -180,6 +194,13 @@ serve(
         }
         const ext = match[2] === "jpeg" ? "jpg" : match[2];
         const b64 = match[3];
+        // Reject oversized uploads before decoding (base64 is ~4/3 of raw size)
+        if (b64.length > Math.ceil(MAX_PHOTO_BYTES / 3) * 4) {
+          return jsonResponse(
+            { ok: false, error: "photo exceeds 5MB limit" },
+            413,
+          );
+        }
         const bytes = atob(b64);
         const u8 = new Uint8Array(bytes.length);
         for (let i = 0; i < bytes.length; i++) u8[i] = bytes.charCodeAt(i);
@@ -213,6 +234,11 @@ serve(
     // API: simple listing used by dashboard — leads + pending outbox events
     if (req.method === "GET" && pathname === "/api/status") {
       try {
+        const { authenticateRequest } = await import("../supabase_auth.ts");
+        const authRes = await authenticateRequest(req);
+        if (!authRes || authRes.profile.role !== "owner") {
+          return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+        }
         // fetch pending outbox from lib (falls back to stub)
         const pending = await fetchPendingOutbox(new Date());
         // read leads from dev DB directly if needed
