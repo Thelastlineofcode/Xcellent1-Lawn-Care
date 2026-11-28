@@ -1,7 +1,9 @@
 # Xcellent1 Lawn Care
 
-> Workflow analysis completed: sprint-status.yaml and bmm-workflow-status.yaml
-> read and summarized. Management System
+> The business-management platform behind [xcellent1lawncare.com](https://xcellent1lawncare.com) — client management, job scheduling, invoicing, and payments for a working lawn-care company, with separate dashboards for the owner, the crew, and clients.
+
+**Live site:** https://xcellent1lawncare.com
+**Stack:** Deno · Supabase (PostgreSQL, Auth, Storage) · vanilla JavaScript — no build step
 
 A complete lawn care business management platform built with Deno, Supabase, and
 vanilla JavaScript.
