@@ -46,6 +46,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.ico" />
   <link rel="stylesheet" href="styles.clean.css" />
   <link rel="stylesheet" href="styles.premium.css" />
+  <link rel="stylesheet" href="mengto-visual.css" />
   <link rel="icon" type="image/png" sizes="192x192" href="images/xcellent1-icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="images/xcellent1-icon-192.png" />
   <meta name="theme-color" content="#0c2418" />
@@ -392,6 +393,7 @@
   </nav>
 
   <section class="hero-home">
+    <canvas id="hero-particles" aria-hidden="true"></canvas>
     <p class="hero-eyebrow">Licensed &amp; insured · LaPlace &amp; the River Parishes · Since 2023</p>
     <h1 class="hero-title">Xcellent1 Lawn Care</h1>
     <p class="subtitle">
@@ -402,7 +404,7 @@
       surrounding areas
     </p>
     <div class="hero-buttons">
-      <a href="#services" class="hero-button btn-primary">View Services</a>
+      <a href="#services" class="hero-button btn-primary"><span class="dew" aria-hidden="true"></span>View Services</a>
       <a href="tel:5048758079" class="hero-button btn-secondary">📞 (504) 875-8079</a>
       <a href="#quote" class="hero-button btn-secondary">Free Quote</a>
       <a href="careers.html" class="hero-button btn-secondary">We're Hiring!</a>
@@ -1207,6 +1209,7 @@
       });
     });
   </script>
+  <script src="hero-particles.js" defer></script>
 </body>
 
 </html>

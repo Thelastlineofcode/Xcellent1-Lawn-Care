@@ -1,0 +1,146 @@
+/* ============================================================
+   Xcellent1 — Meng To visual pass (feat/mengto-visual-pass)
+   Loaded AFTER styles.premium.css on the homepage only.
+   Techniques adapted from Meng To's open-source skills (MIT,
+   github.com/MengTo/Skills):
+   - ambient-section-particles: hero leaf-mote canvas layer
+     (see hero-particles.js)
+   - moss-glass-controls: deep-olive glass pills with an inset
+     rim and a gradient that travels the edge on hover/focus,
+     applied to the hero CTAs and the sticky call button
+   - rain-on-controls: dew gathering on the primary CTA —
+     lightweight CSS interpretation (droplet speckle + a slow
+     sheen sweep) instead of the WebGL shader, to protect load
+     time and keep the lead form exactly as it was.
+   Nothing here changes layout, form behavior, or hit areas.
+   ============================================================ */
+
+/* ---- Ambient particle layer (hero only) ---- */
+#hero-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* above hero background/texture, below content (z-index 2) */
+  pointer-events: none;
+}
+
+/* ---- Moss-glass controls: hero CTAs + sticky call ---- */
+.hero-button,
+.sticky-call-btn {
+  position: relative;
+  isolation: isolate;
+}
+/* Static inset rim (the moss-glass face) */
+.hero-button::before,
+.sticky-call-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg,
+    rgba(244, 241, 232, 0.55),
+    rgba(31, 122, 77, 0.25) 45%,
+    rgba(12, 36, 24, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+/* Gradient that travels around the edge — hover / keyboard focus only */
+.hero-button::after,
+.sticky-call-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--rim-angle, 0deg),
+    transparent 0deg,
+    rgba(200, 137, 59, 0.95) 60deg,
+    rgba(127, 201, 143, 0.9) 130deg,
+    transparent 210deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+@property --rim-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.hero-button:hover::after,
+.hero-button:focus-visible::after,
+.sticky-call-btn:hover::after,
+.sticky-call-btn:focus-visible::after {
+  opacity: 1;
+  animation: rim-travel 1.6s linear infinite;
+}
+@keyframes rim-travel {
+  to { --rim-angle: 360deg; }
+}
+/* Press response from the skill: small, quick scale-in, soft release */
+.hero-button:active,
+.sticky-call-btn:active {
+  transform: scale(0.97);
+  transition: transform 85ms ease-in;
+}
+
+/* ---- Rain-on-controls (CSS interpretation): dew on the primary CTA ---- */
+.hero-button.btn-primary {
+  overflow: hidden;
+}
+/* Droplet speckle: tiny still beads resting on the face */
+.hero-button.btn-primary .dew {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle 3px at 18% 30%, rgba(255, 255, 255, 0.5) 55%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle 2px at 34% 68%, rgba(255, 255, 255, 0.45) 55%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle 2.5px at 57% 24%, rgba(255, 255, 255, 0.5) 55%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle 2px at 71% 62%, rgba(255, 255, 255, 0.4) 55%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle 3px at 86% 36%, rgba(255, 255, 255, 0.48) 55%, rgba(255, 255, 255, 0) 70%);
+  z-index: 1;
+}
+/* Slow sheen sweep, like water sheeting off the face */
+.hero-button.btn-primary .dew::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 58%);
+  transform: translateX(-70%);
+  animation: dew-sheen 5.5s ease-in-out infinite;
+}
+@keyframes dew-sheen {
+  0%, 55% { transform: translateX(-70%); }
+  85%, 100% { transform: translateX(70%); }
+}
+
+/* ---- Reduced motion: everything rests ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-button:hover::after,
+  .hero-button:focus-visible::after,
+  .sticky-call-btn:hover::after,
+  .sticky-call-btn:focus-visible::after {
+    animation: none;
+  }
+  .hero-button.btn-primary .dew::after {
+    animation: none;
+    transform: none;
+    opacity: 0;
+  }
+  .hero-button:active,
+  .sticky-call-btn:active {
+    transform: none;
+  }
+}
